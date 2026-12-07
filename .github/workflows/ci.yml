@@ -1,0 +1,27 @@
+name: StreamSphere CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Use Node.js 20
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        
+    - name: Install dependencies (Backend)
+      working-directory: ./apps/api
+      run: npm install
+      
+    - name: Run Backend Tests
+      working-directory: ./apps/api
+      run: npm test
