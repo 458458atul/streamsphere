@@ -7,8 +7,8 @@ export default function WatchPage() {
   const params = useParams();
   const router = useRouter();
   
-  // Nayi video ka URL set kiya hai
-  const [playbackUrl, setPlaybackUrl] = useState('http://localhost:5001/uploads/videos/1796678263003-856441351.mp4?v=999');
+  // Hardcoded link hata diya hai, ab state khali hai
+  const [playbackUrl, setPlaybackUrl] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [lastSavedTime, setLastSavedTime] = useState(0);
@@ -19,15 +19,32 @@ export default function WatchPage() {
       router.push('/login');
       return;
     }
-    setLoading(false);
-  }, [router]);
+
+    // Ab backend se nayi video ka URL mangwayenge
+    fetch(`http://localhost:5001/api/playback/${params.id}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.playbackUrl) {
+          // Backend se aayi URL (jaise /uploads/videos/123.mp4?token=xyz) me localhost add karein
+          setPlaybackUrl(`http://localhost:5001${data.playbackUrl}`);
+        } else {
+          setError(data.error || 'Could not load video');
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        setError('Failed to connect to server');
+        setLoading(false);
+      });
+  }, [params.id, router]);
 
   // Progress save karne ka function
   const handleTimeUpdate = async (e: React.SyntheticEvent<HTMLVideoElement>) => {
     const video = e.currentTarget;
     const currentTime = Math.floor(video.currentTime);
 
-    // Har 5 second me progress save karein
     if (currentTime > 0 && currentTime % 5 === 0 && currentTime !== lastSavedTime) {
       setLastSavedTime(currentTime);
       
@@ -64,7 +81,10 @@ export default function WatchPage() {
 
       <div className="flex-1 flex items-center justify-center p-4">
         {error ? (
-          <div className="bg-red-600 text-white p-4 rounded">{error}</div>
+          <div className="bg-red-600 text-white p-4 rounded text-center">
+            {error}
+            <p className="text-sm mt-2">Check if subscription is active or video exists.</p>
+          </div>
         ) : (
           <div className="w-full max-w-5xl aspect-video bg-gray-900 border border-gray-700 rounded-lg overflow-hidden">
              <video 
