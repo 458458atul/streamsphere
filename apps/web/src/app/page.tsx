@@ -7,15 +7,20 @@ export default function Home() {
   const [contents, setContents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState(''); // <-- Role ke liye naya state
   const router = useRouter();
 
   useEffect(() => {
     const token = localStorage.getItem('accessToken');
-    if (!token) {
+    const userStr = localStorage.getItem('user');
+    
+    if (!token || !userStr) {
       setLoading(false);
       return;
     }
+    
     setIsLoggedIn(true);
+    setUserRole(JSON.parse(userStr).role); // User ka role set karein
 
     fetch('http://localhost:5001/api/content', {
       headers: { Authorization: `Bearer ${token}` }
@@ -49,17 +54,29 @@ export default function Home() {
     <main className="min-h-screen bg-gray-900 text-white">
       {/* Navbar */}
       <header className="fixed w-full top-0 z-50 flex justify-between items-center px-8 py-4 bg-gradient-to-b from-black/90 to-transparent">
-        <h1 className="text-3xl font-bold text-red-600 tracking-wider">STREAMSPHERE</h1>
+        <h1 className="text-3xl font-bold text-red-600 tracking-wider cursor-pointer" onClick={() => router.push('/')}>
+          STREAMSPHERE
+        </h1>
         
-        {/* Yahan My History aur Sign Out button add kiye hain */}
         {isLoggedIn ? (
           <div className="flex items-center space-x-4">
+            {/* Agar Admin hai toh ye button dikhega */}
+            {userRole === 'ADMIN' && (
+              <button 
+                onClick={() => router.push('/admin')} 
+                className="bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded text-sm font-semibold transition border border-gray-600"
+              >
+                Admin Panel
+              </button>
+            )}
+            
             <button 
               onClick={() => router.push('/profile')} 
               className="text-gray-300 hover:text-white font-semibold transition text-sm"
             >
               My History
             </button>
+            
             <button 
               onClick={handleLogout} 
               className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-sm font-semibold transition"
@@ -68,9 +85,14 @@ export default function Home() {
             </button>
           </div>
         ) : (
-          <a href="/login" className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-sm font-semibold transition">
-            Sign In
-          </a>
+          <div className="flex space-x-4">
+            <a href="/register" className="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded text-sm font-semibold transition">
+              Register
+            </a>
+            <a href="/login" className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-sm font-semibold transition">
+              Sign In
+            </a>
+          </div>
         )}
       </header>
 

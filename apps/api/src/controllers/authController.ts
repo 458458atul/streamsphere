@@ -8,6 +8,7 @@ const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
   name: z.string().optional(),
+  role: z.enum(['VIEWER', 'ADMIN']).optional(), // <-- Role option add kiya
 });
 
 const loginSchema = z.object({
@@ -17,7 +18,7 @@ const loginSchema = z.object({
 
 export const register = async (req: Request, res: Response) => {
   try {
-    const { email, password, name } = registerSchema.parse(req.body);
+    const { email, password, name, role } = registerSchema.parse(req.body);
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
@@ -31,6 +32,7 @@ export const register = async (req: Request, res: Response) => {
         email,
         passwordHash,
         name,
+        role: role || 'VIEWER', // Agar role nahi diya toh default VIEWER
       },
       select: { id: true, email: true, name: true, role: true }
     });
@@ -39,12 +41,13 @@ export const register = async (req: Request, res: Response) => {
   } catch (error: any) {
     console.error('Register Error:', error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: (error as any).errors }); // <-- Yahan fix kiya
+      return res.status(400).json({ error: (error as any).errors });
     }
     res.status(500).json({ error: 'Internal server error' });
   }
 };
 
+// ... login function waisa hi rahega (isme koi change nahi)
 export const login = async (req: Request, res: Response) => {
   try {
     const { email, password } = loginSchema.parse(req.body);
@@ -80,7 +83,7 @@ export const login = async (req: Request, res: Response) => {
   } catch (error: any) {
     console.error('Login Error:', error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: (error as any).errors }); // <-- Yahan fix kiya
+      return res.status(400).json({ error: (error as any).errors });
     }
     res.status(500).json({ error: 'Internal server error' });
   }
