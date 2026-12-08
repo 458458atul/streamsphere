@@ -22,14 +22,15 @@ const PORT = process.env.PORT || 5001;
 
 // Middleware
 app.use(helmet({
-  crossOriginResourcePolicy: { policy: "cross-origin" } // Video load hone ke liye zaroori hai
+  crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 
+// CORS Setup (Frontend URLs allowed)
 app.use(cors({
   origin: [
     'http://localhost:3000', 
     'http://localhost:3001', 
-    'https://streamsphere.vercel.app' // <-- Vercel wala URL
+    'https://streamsphere-web.onrender.com' // <-- Render Frontend URL
   ],
   credentials: true
 }));
