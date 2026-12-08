@@ -26,15 +26,15 @@ app.use(helmet({
 }));
 
 // CORS Setup (Frontend URLs allowed)
-
 app.use(cors({
   origin: [
     'http://localhost:3000', 
     'http://localhost:3001', 
-    'https://streamsphere-web-otnp.onrender.com' // <-- Ye naya URL add karein
+    'https://streamsphere-frontend.onrender.com' // <-- Aapka naya Render Frontend URL
   ],
   credentials: true
 }));
+
 app.use(morgan('dev'));
 app.use(express.json());
 
