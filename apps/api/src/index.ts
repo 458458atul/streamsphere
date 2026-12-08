@@ -30,7 +30,7 @@ app.use(cors({
   origin: [
     'http://localhost:3000', 
     'http://localhost:3001', 
-    'https://streamsphere-frontend.onrender.com' // <-- Aapka naya Render Frontend URL
+    'https://streamsphere-web-guj6.onrender.com' // <-- Aapka naya Frontend URL yahan hai
   ],
   credentials: true
 }));
