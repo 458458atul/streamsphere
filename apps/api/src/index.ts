@@ -25,12 +25,12 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 
-// CORS Setup (Frontend URLs allowed)
+// CORS Setup
 app.use(cors({
   origin: [
     'http://localhost:3000', 
     'http://localhost:3001', 
-    'https://streamsphere-web-guj6.onrender.com' // <-- Aapka naya Frontend URL yahan hai
+    'https://streamsphere-web-guj6.onrender.com' // <-- Aapka naya Frontend URL
   ],
   credentials: true
 }));
