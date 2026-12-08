@@ -20,28 +20,18 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-// Middleware
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 
-// CORS Setup
-app.use(cors({
-  origin: [
-    'http://localhost:3000', 
-    'http://localhost:3001', 
-    'https://streamsphere-web-guj6.onrender.com' // <-- Aapka naya Frontend URL
-  ],
-  credentials: true
-}));
+// CORS ko sabhi ke liye open kar diya hai
+app.use(cors()); 
 
 app.use(morgan('dev'));
 app.use(express.json());
 
-// Serve static uploads
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
-// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/content', contentRoutes);
 app.use('/api/media', mediaRoutes);
