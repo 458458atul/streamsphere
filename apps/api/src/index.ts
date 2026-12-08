@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
 import path from 'path';
+import playlistRoutes from './routes/playlistRoutes';
 
 // Routes Imports
 import authRoutes from './routes/authRoutes';
@@ -32,6 +33,9 @@ app.use(express.json());
 
 // Serve static uploads
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+
+
+app.use('/api/playlist', playlistRoutes);
 
 // Routes
 app.use('/api/auth', authRoutes);

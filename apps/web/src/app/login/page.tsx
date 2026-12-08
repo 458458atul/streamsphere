@@ -39,9 +39,13 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[url('https://assets.nflxext.com/ffe/siteui/vlv3/f85718e6-9d70-4a2a-916d-993808a63055/web/IN-en-20240812-TRIFECTA-perspective_6e1c1a64-5813-40e6-9183-57780433f8d4_large.jpg')] bg-cover bg-center">
+      
+      {/* Background Overlay */}
       <div className="absolute inset-0 bg-black/60"></div>
       
+      {/* Login Form Container */}
       <div className="relative z-10 w-full max-w-md p-8 bg-black/80 rounded-lg shadow-2xl">
+        
         <h1 className="text-3xl font-bold text-red-600 mb-8">Sign In</h1>
         
         {error && <div className="bg-orange-500 text-white p-3 rounded mb-4 text-sm">{error}</div>}
@@ -67,6 +71,7 @@ export default function LoginPage() {
               required
             />
           </div>
+          
           <button
             type="submit"
             disabled={loading}
@@ -75,6 +80,15 @@ export default function LoginPage() {
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
+        
+        {/* Register Ka Link Add Kiya Hai */}
+        <p className="text-center mt-6 text-gray-400 text-sm">
+          New to StreamSphere?{' '}
+          <a href="/register" className="text-red-500 hover:underline font-semibold">
+            Sign up now
+          </a>
+        </p>
+
       </div>
     </div>
   );

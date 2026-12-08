@@ -12,7 +12,6 @@ export const saveProgress = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    // Check karein ki content exist karta hai ya nahi
     const content = await prisma.content.findUnique({
       where: { id: contentId }
     });
@@ -21,7 +20,6 @@ export const saveProgress = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: 'Content not found' });
     }
 
-    // Upsert: Agar pehle se hai toh update karein, warna naya banayein
     const history = await prisma.watchHistory.upsert({
       where: {
         userId_contentId: {
@@ -55,18 +53,40 @@ export const getHistory = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    // Database se history fetch karein aur content (movie) ki details bhi saath laayein
     const history = await prisma.watchHistory.findMany({
       where: { userId },
       include: { 
-        content: true // Ye movie ka title, description waghera laayega
+        content: true 
       },
-      orderBy: { updatedAt: 'desc' }, // Sabse nayi history sabse upar
+      orderBy: { updatedAt: 'desc' },
     });
 
     res.status(200).json({ history });
   } catch (error) {
     console.error('Get History Error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+// 3. Top 10 Trending (Analytics ke liye)
+export const getTopTrending = async (req: AuthRequest, res: Response) => {
+  try {
+    const trending = await prisma.watchHistory.groupBy({
+      by: ['contentId'],
+      _count: { contentId: true },
+      orderBy: { _count: { contentId: 'desc' } },
+      take: 10
+    });
+
+    const contentIds = trending.map(t => t.contentId);
+    
+    const contents = await prisma.content.findMany({
+      where: { id: { in: contentIds } }
+    });
+
+    res.status(200).json({ trending: contents });
+  } catch (error) {
+    console.error('Trending Error:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
